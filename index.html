@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeaceTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          animation: {
+            'bounce-in': 'bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55)',
+            'fade-up': 'fadeUp 0.5s ease-out',
+            'check-pop': 'checkPop 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55)',
+            'sparkle': 'sparkle 1.5s ease-in-out infinite',
+            'progress-glow': 'progressGlow 2s ease-in-out infinite',
+          },
+          keyframes: {
+            bounceIn: {
+              '0%': { opacity: '0', transform: 'scale(0.9) translateY(10px)' },
+              '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+            },
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(12px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            checkPop: {
+              '0%': { transform: 'scale(0)' },
+              '50%': { transform: 'scale(1.25)' },
+              '100%': { transform: 'scale(1)' },
+            },
+            sparkle: {
+              '0%, 100%': { opacity: '0.6', transform: 'scale(0.95)' },
+              '50%': { opacity: '1', transform: 'scale(1.05)' },
+            },
+            progressGlow: {
+              '0%, 100%': { boxShadow: '0 0 8px rgba(52,211,153,0.3)' },
+              '50%': { boxShadow: '0 0 20px rgba(52,211,153,0.6)' },
+            },
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 40%, #0d5740 100%);
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-strong {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .habit-enter {
+      animation: fadeUp 0.4s ease-out forwards;
+    }
+    .habit-exit {
+      animation: fadeUp 0.3s ease-in reverse forwards;
+    }
+    .check-ring {
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+    .check-ring:hover {
+      transform: scale(1.15);
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.3);
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, #34d399, #10b981, #059669);
+      background-size: 200% 100%;
+      animation: shimmer 2s ease-in-out infinite;
+      transition: width 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+    @keyframes shimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .quote-fade {
+      animation: fadeUp 0.8s ease-out;
+    }
+    .btn-accent {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-accent::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      border-radius: 1px;
+      background: linear-gradient(90deg, #f59e0b, #3b82f6);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    .btn-accent:hover::after {
+      opacity: 1;
+      left: 5%;
+      right: 5%;
+    }
+    .btn-accent-solid::after {
+      opacity: 1;
+      height: 3px;
+      background: linear-gradient(90deg, #fbbf24, #60a5fa);
+    }
+    .btn-accent-solid:hover::after {
+      left: 5%;
+      right: 5%;
+      background: linear-gradient(90deg, #fcd34d, #93c5fd);
+    }
+    .btn-dashed-accent {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-dashed-accent::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 15%;
+      right: 15%;
+      height: 2px;
+      border-radius: 1px;
+      background: linear-gradient(90deg, #f59e0b, #3b82f6);
+      opacity: 0;
+      transition: all 0.4s ease;
+    }
+    .btn-dashed-accent:hover::after {
+      opacity: 1;
+      left: 5%;
+      right: 5%;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      opacity: 0;
+      transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      pointer-events: none;
+      z-index: 50;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.3);
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div class="mx-auto max-w-lg px-4 py-8">
+    <div class="text-center">
+      <h1 class="inline-flex items-center gap-2.5 text-3xl font-bold tracking-tight text-white">
+        <svg class="h-8 w-8" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="leaf-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#34d399" />
+              <stop offset="100%" stop-color="#14b8a6" />
+            </linearGradient>
+          </defs>
+          <path d="M20 2C20 2 14 10 14 18C14 24.4183 17.5817 28 20 28C22.4183 28 26 24.4183 26 18C26 10 20 2 20 2Z" fill="url(#leaf-grad)" opacity="0.9"/>
+          <path d="M20 28L20 38" stroke="#34d399" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+          <path d="M14 22C14 22 17 24 20 24C23 24 26 22 26 22" stroke="#0d5740" stroke-width="1.5" stroke-linecap="round" opacity="0.3"/>
+        </svg>
+        PeaceTrack
+      </h1>
+      <p class="mt-1 text-sm text-emerald-300/70">calm habits, consistent growth</p>
+    </div>
+
+    <div id="quote-container" class="quote-fade mx-auto mt-6 max-w-md text-center">
+      <p class="text-sm leading-relaxed text-white/70 italic" id="quote-text">Loading...</p>
+      <p class="mt-1 text-xs text-white/40" id="quote-author"></p>
+    </div>
+
+    <div class="glass-strong mx-auto mt-8 rounded-2xl p-6 shadow-2xl shadow-emerald-900/20">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="text-xs font-medium uppercase tracking-wider text-white/50">Today's Progress</span>
+        <span class="text-xs font-medium text-emerald-400" id="progress-label">0/0</span>
+      </div>
+      <div class="h-2 w-full overflow-hidden rounded-full bg-white/5">
+        <div id="progress-bar" class="progress-fill h-full w-0 rounded-full" />
+      </div>
+    </div>
+
+    <div class="mx-auto mt-6 space-y-2" id="habit-list">
+      <div class="glass rounded-2xl px-5 py-4 text-center text-sm text-white/40">
+        No habits yet. Add one below.
+      </div>
+    </div>
+
+    <div class="mx-auto mt-6" id="add-section">
+      <div id="add-form" class="hidden glass-strong rounded-2xl p-4">
+        <div class="flex gap-2">
+          <input id="new-habit-input" type="text" placeholder="Enter habit name..." autocomplete="off"
+            class="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/30 transition-all focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20" />
+          <button id="add-habit-btn"
+            class="btn-accent btn-accent-solid rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 px-5 py-3 text-sm font-medium text-white shadow-lg shadow-emerald-500/25 transition-all hover:from-emerald-400 hover:to-emerald-500 hover:shadow-emerald-400/30 active:scale-95">
+            Add
+          </button>
+        </div>
+        <button id="cancel-btn" class="mt-2 w-full text-xs text-white/30 transition hover:text-white/50">
+          Cancel
+        </button>
+      </div>
+
+      <button id="show-add-btn"
+        class="btn-dashed-accent group flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/10 py-4 text-sm text-white/40 transition-all hover:border-emerald-400/30 hover:text-emerald-300 hover:bg-white/[0.02]">
+        <svg class="h-4 w-4 transition-transform group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Add New Habit
+      </button>
+    </div>
+
+    <div class="mx-auto mt-6">
+      <div class="mb-3 flex items-center justify-center gap-2">
+        <input id="groq-key-input" type="password" placeholder="Groq API Key" autocomplete="off"
+          class="w-56 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white placeholder-white/20 transition-all focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20" />
+        <button id="save-groq-key"
+          class="rounded-lg bg-white/5 px-3 py-1.5 text-xs text-white/40 transition hover:bg-white/10 hover:text-white/60">Save</button>
+      </div>
+
+      <button id="motivate-btn"
+        class="btn-accent btn-accent-solid flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-emerald-600 px-5 py-3.5 text-sm font-medium text-white shadow-lg shadow-violet-500/20 transition-all hover:from-violet-500 hover:to-emerald-500 hover:shadow-violet-400/30 active:scale-[0.98]">
+        <span id="motivate-text">Get Motivated 🤖</span>
+        <svg id="motivate-spinner" class="hidden h-4 w-4 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+        </svg>
+      </button>
+      <div id="motivation-card" class="mt-3 hidden rounded-2xl bg-gradient-to-br from-violet-900/40 via-emerald-900/30 to-teal-900/40 p-5 shadow-lg shadow-violet-900/20">
+        <p class="text-sm leading-relaxed text-white/85" id="motivation-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="congrats-toast" class="toast">
+    <div class="glass-strong rounded-2xl px-6 py-4 shadow-2xl shadow-emerald-900/30">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🏆</span>
+        <div>
+          <p class="text-sm font-medium text-white" id="toast-title">7-Day Streak!</p>
+          <p class="text-xs text-white/50" id="toast-text">Amazing consistency!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ─── Daily quotes ──────────────────────────────────────
+
+    const quotes = [
+      { q: 'Small daily improvements over time lead to stunning results.', a: 'James Clear' },
+      { q: 'Be the change that you wish to see in the world.', a: 'Mahatma Gandhi' },
+      { q: 'The secret of getting ahead is getting started.', a: 'Mark Twain' },
+      { q: 'You don\'t have to be extreme, just consistent.', a: 'Unknown' },
+      { q: 'Peace begins with a smile.', a: 'Mother Teresa' },
+      { q: 'The only way to do great work is to love what you do.', a: 'Steve Jobs' },
+      { q: 'In the middle of difficulty lies opportunity.', a: 'Albert Einstein' },
+      { q: 'Believe you can and you\'re halfway there.', a: 'Theodore Roosevelt' },
+      { q: 'Act as if what you do makes a difference. It does.', a: 'William James' },
+      { q: 'What lies behind us and what lies before us are tiny matters compared to what lies within us.', a: 'Ralph Waldo Emerson' },
+      { q: 'The best time to plant a tree was 20 years ago. The second best time is now.', a: 'Chinese Proverb' },
+      { q: 'Happiness is not something ready made. It comes from your own actions.', a: 'Dalai Lama' },
+      { q: 'The mind is everything. What you think you become.', a: 'Buddha' },
+      { q: 'Do what you can, with what you have, where you are.', a: 'Theodore Roosevelt' },
+      { q: 'It does not matter how slowly you go as long as you do not stop.', a: 'Confucius' },
+      { q: 'Every moment is a fresh beginning.', a: 'T.S. Eliot' },
+      { q: 'The only impossible journey is the one you never begin.', a: 'Tony Robbins' },
+      { q: 'Peace comes from within. Do not seek it without.', a: 'Buddha' },
+      { q: 'Strive not to be a success, but rather to be of value.', a: 'Albert Einstein' },
+      { q: 'The present moment is filled with joy and happiness. If you are attentive, you will see it.', a: 'Thich Nhat Hanh' },
+      { q: 'He who has a why to live can bear almost any how.', a: 'Friedrich Nietzsche' },
+      { q: 'Simplicity is the ultimate sophistication.', a: 'Leonardo da Vinci' },
+      { q: 'The journey of a thousand miles begins with one step.', a: 'Lao Tzu' },
+      { q: 'Keep your face always toward the sunshine—and shadows will fall behind you.', a: 'Walt Whitman' },
+      { q: 'Nothing worth having comes easy.', a: 'Theodore Roosevelt' },
+      { q: 'Breathe. Let go. And remind yourself that this very moment is the only one you know you have.', a: 'Oprah Winfrey' },
+      { q: 'Your calm mind is the ultimate weapon against your challenges.', a: 'Bryant McGill' },
+      { q: 'Almost everything will work again if you unplug it for a few minutes, including you.', a: 'Anne Lamott' },
+      { q: 'Feelings come and go like clouds in a windy sky. Conscious breathing is my anchor.', a: 'Thich Nhat Hanh' },
+      { q: 'Within you, there is a stillness and a sanctuary to which you can retreat at any time.', a: 'Hermann Hesse' },
+      { q: 'The greatest weapon against stress is our ability to choose one thought over another.', a: 'William James' },
+      { q: 'Nature does not hurry, yet everything is accomplished.', a: 'Lao Tzu' },
+    ]
+
+    function dailyQuote() {
+      const start = new Date('2024-01-01')
+      const diff = Math.floor((new Date() - start) / 86400000)
+      return quotes[diff % quotes.length]
+    }
+
+    document.getElementById('quote-text').textContent = `"${dailyQuote().q}"`
+    document.getElementById('quote-author').textContent = `— ${dailyQuote().a}`
+
+    // ─── State ─────────────────────────────────────────────
+
+    let habits = []
+
+    const habitList = document.getElementById('habit-list')
+    const progressBar = document.getElementById('progress-bar')
+    const progressLabel = document.getElementById('progress-label')
+
+    function todayKey() { return new Date().toISOString().slice(0, 10) }
+
+    function saveData() {
+      localStorage.setItem('peacetrack_habits', JSON.stringify(habits))
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem('peacetrack_habits')
+      if (raw) {
+        try {
+          habits = JSON.parse(raw)
+          // migrate old format { name, done } -> { name, dates: {} }
+          habits = habits.map(h => {
+            if (typeof h.dates === 'undefined') {
+              const dates = {}
+              if (h.done) dates[todayKey()] = true
+              return { id: h.id || crypto.randomUUID(), name: h.name, dates, bestStreak: h.bestStreak || 0 }
+            }
+            return { ...h, bestStreak: h.bestStreak || 0 }
+          })
+        } catch { habits = [] }
+      } else {
+        habits = []
+      }
+    }
+
+    // ─── Streak ────────────────────────────────────────────
+
+    function calcStreak(dates) {
+      if (!dates[todayKey()]) return 0
+      let s = 0
+      let d = new Date()
+      while (true) {
+        if (dates[d.toISOString().slice(0, 10)]) { s++; d.setDate(d.getDate() - 1) }
+        else break
+      }
+      return s
+    }
+
+    function streakEmoji(s) {
+      if (s > 7) return '🏆'
+      if (s > 3) return '🔥'
+      return ''
+    }
+
+    function showCongrats(name) {
+      const toast = document.getElementById('congrats-toast')
+      document.getElementById('toast-title').textContent = '🎉 7-Day Streak!'
+      document.getElementById('toast-text').textContent = `"${name}" — 7 days in a row!`
+      toast.classList.add('show')
+      setTimeout(() => toast.classList.remove('show'), 4000)
+    }
+
+    // ─── Render ────────────────────────────────────────────
+
+    function render() {
+      const tk = todayKey()
+      const done = habits.filter(h => h.dates[tk]).length
+      const total = habits.length
+      const pct = total > 0 ? (done / total) * 100 : 0
+      progressBar.style.width = pct + '%'
+      progressLabel.textContent = done + '/' + total
+
+      if (total === 0) {
+        habitList.innerHTML = `<div class="glass rounded-2xl px-5 py-4 text-center text-sm text-white/40 animate-fade-up">No habits yet. Add one below.</div>`
+        return
+      }
+
+      habitList.innerHTML = habits.map((h, i) => {
+        const isDone = !!h.dates[tk]
+        const streak = calcStreak(h.dates)
+        return `<div class="habit-enter glass rounded-2xl px-5 py-4 transition-all hover:bg-white/[0.04] ${isDone ? 'opacity-80' : ''}" style="animation-delay:${i * 0.04}s">
+          <div class="flex items-center gap-3">
+            <button class="check-ring flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2 transition-all ${isDone ? 'border-emerald-400 bg-emerald-400' : 'border-white/20 hover:border-emerald-400/60'}" data-index="${i}">
+              ${isDone ? '<svg class="h-3.5 w-3.5 text-white animate-check-pop" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </button>
+            <span class="flex-1 text-sm transition-all ${isDone ? 'text-white/40 line-through' : 'text-white/85'}">${h.name}</span>
+            <span class="flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-1 text-xs font-medium text-orange-300/80 ${streak > 0 ? '' : 'opacity-0'}">
+              ${streakEmoji(streak) ? `<span>${streakEmoji(streak)}</span>` : '<svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'}
+              ${streak}
+            </span>
+            <span class="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400 ${h.bestStreak > 0 ? '' : 'hidden'}">🏅 ${h.bestStreak}</span>
+            <button class="remove-btn flex h-6 w-6 items-center justify-center rounded-full text-white/20 transition-all hover:bg-white/10 hover:text-red-400 ${habits.length <= 3 ? 'hidden' : ''}" data-index="${i}">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>`
+      }).join('')
+
+      document.querySelectorAll('.check-ring').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.dataset.index)
+          const tk = todayKey()
+          if (habits[i].dates[tk]) {
+            delete habits[i].dates[tk]
+          } else {
+            habits[i].dates[tk] = true
+          }
+          const streak = calcStreak(habits[i].dates)
+          if (streak > habits[i].bestStreak) {
+            habits[i].bestStreak = streak
+            if (streak === 7) showCongrats(habits[i].name)
+          }
+          saveData()
+          render()
+        })
+      })
+
+      document.querySelectorAll('.remove-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.dataset.index)
+          habits.splice(i, 1)
+          saveData()
+          render()
+        })
+      })
+    }
+
+    // ─── Add habit ─────────────────────────────────────────
+
+    document.getElementById('show-add-btn').addEventListener('click', () => {
+      document.getElementById('show-add-btn').classList.add('hidden')
+      document.getElementById('add-form').classList.remove('hidden')
+      document.getElementById('new-habit-input').focus()
+    })
+
+    document.getElementById('cancel-btn').addEventListener('click', () => {
+      document.getElementById('add-form').classList.add('hidden')
+      document.getElementById('show-add-btn').classList.remove('hidden')
+      document.getElementById('new-habit-input').value = ''
+    })
+
+    document.getElementById('add-habit-btn').addEventListener('click', () => {
+      const input = document.getElementById('new-habit-input')
+      const name = input.value.trim()
+      if (!name) return
+      input.value = ''
+      habits.push({ id: crypto.randomUUID(), name, dates: {}, bestStreak: 0 })
+      saveData()
+      render()
+      document.getElementById('add-form').classList.add('hidden')
+      document.getElementById('show-add-btn').classList.remove('hidden')
+    })
+
+    document.getElementById('new-habit-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('add-habit-btn').click()
+    })
+
+    // ─── AI Motivation (Groq) ─────────────────────────────
+
+    const groqKeyInput = document.getElementById('groq-key-input')
+    const savedGroqKey = localStorage.getItem('peacetrack_groq_key') || ''
+    if (savedGroqKey) groqKeyInput.value = savedGroqKey
+
+    document.getElementById('save-groq-key').addEventListener('click', () => {
+      localStorage.setItem('peacetrack_groq_key', groqKeyInput.value.trim())
+      groqKeyInput.style.boxShadow = '0 0 0 2px rgba(52,211,153,0.3)'
+      setTimeout(() => groqKeyInput.style.boxShadow = '', 1500)
+    })
+
+    function getGroqKey() {
+      return localStorage.getItem('peacetrack_groq_key') || ''
+    }
+
+    document.getElementById('motivate-btn').addEventListener('click', async () => {
+      const apiKey = getGroqKey()
+      if (!apiKey) {
+        document.getElementById('groq-key-input').focus()
+        document.getElementById('groq-key-input').style.boxShadow = '0 0 0 2px rgba(239,68,68,0.5)'
+        setTimeout(() => document.getElementById('groq-key-input').style.boxShadow = '', 2000)
+        return
+      }
+
+      if (habits.length === 0) {
+        const card = document.getElementById('motivation-card')
+        const text = document.getElementById('motivation-text')
+        text.textContent = 'Add a habit first, then I can motivate you! 🙏'
+        card.classList.remove('hidden')
+        return
+      }
+
+      const btn = document.getElementById('motivate-btn')
+      const btnText = document.getElementById('motivate-text')
+      const spinner = document.getElementById('motivate-spinner')
+      btnText.textContent = 'Thinking...'
+      spinner.classList.remove('hidden')
+      btn.disabled = true
+
+      const tk = todayKey()
+      const summary = habits.map(h => {
+        const done = !!h.dates[tk]
+        const streak = calcStreak(h.dates)
+        return `"${h.name}" — ${done ? 'done today' : 'not done today'}, streak: ${streak}, best: ${h.bestStreak}`
+      }).join('\n')
+
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${getGroqKey()}`,
+          },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            messages: [
+              { role: 'system', content: 'You are a supportive habit coach. Give short, warm, personalized motivation in 2-3 sentences based on the user\'s habit data.' },
+              { role: 'user', content: `Here are my habits today:\n${summary}\n\nGive me a short motivational message.` },
+            ],
+            max_tokens: 200,
+          }),
+        })
+
+        if (!res.ok) {
+          const err = await res.text()
+          throw new Error(err)
+        }
+
+        const data = await res.json()
+        const msg = data.choices?.[0]?.message?.content || 'Keep going, you\'re doing great! 🌟'
+
+        const card = document.getElementById('motivation-card')
+        const text = document.getElementById('motivation-text')
+        text.textContent = msg
+        card.classList.remove('hidden')
+      } catch (err) {
+        const card = document.getElementById('motivation-card')
+        const text = document.getElementById('motivation-text')
+        text.textContent = `Hmm, couldn't reach the motivation bot. ${err.message}`
+        card.classList.remove('hidden')
+      } finally {
+        btnText.textContent = 'Get Motivated 🤖'
+        spinner.classList.add('hidden')
+        btn.disabled = false
+      }
+    })
+
+    // ─── Init ──────────────────────────────────────────────
+
+    loadData()
+    render()
+  </script>
+</body>
+</html>
